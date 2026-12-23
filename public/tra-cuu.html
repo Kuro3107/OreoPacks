@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Tra cứu thẻ · TCGdex</title>
+  <style>
+    body {
+      max-width: 1100px;
+      margin: auto;
+      padding: 24px;
+      background: #f5f8ff;
+      color: #1b2c4b;
+      font: 16px/1.5 system-ui;
+    }
+    h1 {
+      letter-spacing: -1px;
+    }
+    form {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    input,
+    select {
+      flex: 1;
+      min-width: 0;
+      background: white;
+      padding: 14px;
+      border: 1px solid #ccd8ee;
+      border-radius: 12px;
+      font: inherit;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+      gap: 18px;
+    }
+    img {
+      width: 100%;
+      aspect-ratio: 0.72;
+      object-fit: contain;
+    }
+    a {
+      color: #2a52ce;
+    }
+    small {
+      display: block;
+      color: #48608b;
+    }
+    main a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    p {
+      color: #485e80;
+    }
+    @media (max-width: 600px) {
+      main {
+        grid-template-columns: 1fr 1fr;
+      }
+      select,
+      input {
+        flex-basis: 100%;
+      }
+    }
+  </style>
+  <h1>Tra cứu thẻ</h1>
+  <form onsubmit="return false;">
+    <select aria-label="Bộ thẻ"></select
+    ><input
+      type="search"
+      placeholder="Tên hoặc mã thẻ trong bộ"
+      aria-label="Tìm thẻ"
+    />
+  </form>
+  <p role="status">Đang tải danh mục…</p>
+  <main></main>
+  <p>Nguồn dữ liệu và hình ảnh · <a href="https://tcgdex.dev/">TCGdex</a></p>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      list = $("select"),
+      box = $("main"),
+      statusLine = $("p");
+    let rows = [],
+      seq = 0;
+    async function get(path) {
+      const r = await fetch("https://api.tcgdex.net/v2/en/" + path);
+      if (!r.ok) throw Error();
+      return r.json();
+    }
+    function render() {
+      box.replaceChildren();
+      const q = $("input").value.trim().toLowerCase();
+      const found = rows.filter((c) =>
+        (c.id + " " + c.name).toLowerCase().includes(q),
+      );
+      statusLine.textContent =
+        found.length + " thẻ · Chọn ảnh để xem kích thước lớn";
+      for (const c of found) {
+        const a = document.createElement("a"),
+          code = document.createElement("small");
+        if (c.image?.startsWith("https://assets.tcgdex.net/")) {
+          const img = new Image();
+          img.loading = "lazy";
+          img.alt = c.name;
+          img.src = c.image + "/high.webp";
+          a.href = img.src;
+          a.target = "_blank";
+          a.rel = "noreferrer";
+          img.onerror = () => {
+            img.replaceWith("Ảnh chưa có");
+            a.removeAttribute("href");
+          };
+          a.append(img);
+        } else a.append("Chưa có ảnh · ");
+        code.textContent = c.id;
+        a.append(c.name, code);
+        box.append(a);
+      }
+    }
+    async function show() {
+      const i = ++seq;
+      rows = [];
+      box.replaceChildren();
+      statusLine.textContent = "Đang tải bộ thẻ…";
+      try {
+        const s = await get("sets/" + encodeURIComponent(list.value));
+        if (i === seq) {
+          rows = s.cards;
+          render();
+        }
+      } catch {
+        if (i === seq)
+          statusLine.textContent = "Không tải được bộ thẻ. Hãy chọn lại bộ.";
+      }
+    }
+    list.onchange = show;
+    $("input").oninput = render;
+    get("sets")
+      .then((sets) => {
+        for (const s of sets) list.add(new Option(s.name + " · " + s.id, s.id));
+        list.value = "A1";
+        show();
+      })
+      .catch(
+        () =>
+          (statusLine.textContent =
+            "Không kết nối được TCGdex. Vui lòng tải lại trang."),
+      );
+  </script>
+</html>

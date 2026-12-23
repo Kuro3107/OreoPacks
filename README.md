@@ -25,3 +25,7 @@ To refresh the snapshot run `python3 scripts/catalog.py` with curl and Python 3.
 5. Test an invited account on two devices, reload to fetch the latest history, and check that another account has no access. Guest mode remains public. For a private website restrict hosting access separately.
 
 Cloud mode has no daily cap. Monitor quotas before expanding beyond a small group. Social trading and rankings are outside this release.
+
+## Live data
+
+The simulator refreshes display names from the selected set and fetches individual metadata on detail views. The versioned catalog remains authoritative for pack composition and odds. The independent /tra-cuu.html reference page queries TCGdex directly and displays available unaltered images from its CDN. It has no game state, login, storage or pack logic.
