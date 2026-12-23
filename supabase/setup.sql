@@ -1,0 +1,16 @@
+begin;
+create table public.invites(email text primary key);
+create table public.pulls(id uuid primary key default gen_random_uuid(), owner uuid references auth.users on delete cascade not null, created_at timestamptz default now() not null, pack text not null,n int check(n in (1,10)), cards text[] not null);
+create index pulls_owner on public.pulls(owner,created_at desc);
+create table public.stars(owner uuid references auth.users on delete cascade not null,card text not null,primary key(owner,card));
+alter table public.invites enable row level security;
+alter table public.pulls enable row level security;
+alter table public.stars enable row level security;
+revoke all on public.invites,public.pulls,public.stars from public,anon,authenticated;
+grant all on public.invites,public.pulls,public.stars to service_role;
+grant select on public.pulls,public.stars,public.invites to authenticated;
+grant insert,delete on public.stars to authenticated;
+create policy invited on public.invites for select to authenticated using(email=lower(auth.jwt()->>'email'));
+create policy my_pulls on public.pulls for select to authenticated using(owner=auth.uid() and exists(select 1 from public.invites));
+create policy my_stars on public.stars for all to authenticated using(owner=auth.uid() and exists(select 1 from public.invites)) with check(owner=auth.uid() and exists(select 1 from public.invites));
+commit;
