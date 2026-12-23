@@ -22,4 +22,4 @@ with concurrent.futures.ThreadPoolExecutor(4) as pool:
     for s in catalog:s['cards'].sort()
     print(len(catalog),sum(len(s['cards']) for s in catalog),len(rarity))
     assert len(catalog)>190 and len(rarity)>20000
-    Path('supabase/functions/open/catalog.json').write_text(json.dumps(catalog,ensure_ascii=False,separators=(',',':')))
+    Path('supabase/functions/oreo-open/catalog.json').write_text(json.dumps(catalog,ensure_ascii=False,separators=(',',':')))

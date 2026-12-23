@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
     !user.email ||
     !(
       await db
-        .from("invites")
+        .from("oreo_invites")
         .select("email")
         .eq("email", user.email.toLowerCase())
         .maybeSingle()
@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
   if (!pack || ![1, 10].includes(n))
     return new Response("Invalid set", { status: 400, headers });
   const { data, error } = await db
-    .from("pulls")
+    .from("oreo_pulls")
     .insert({ owner: user.id, pack: id, n, cards: draw(pack, n) })
     .select("id,pack,n,cards,created_at")
     .single();

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import catalog from "../supabase/functions/open/catalog.json" with { type: "json" };
-import { draw, rank } from "../supabase/functions/open/draw.ts";
+import catalog from "../supabase/functions/oreo-open/catalog.json" with { type: "json" };
+import { draw, rank } from "../supabase/functions/oreo-open/draw.ts";
 test("Every pack stays in set and has the right size", () => {
   for (const p of catalog)
     for (const n of [1, 10]) {

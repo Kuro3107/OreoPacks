@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { draw, type Pack } from "../supabase/functions/open/draw.ts";
+import { draw, type Pack } from "../supabase/functions/oreo-open/draw.ts";
 export type Pull = {
   id: string;
   pack: string;
@@ -17,7 +17,7 @@ const key = "oreopacks.v1";
 export async function load(uid: string): Promise<Book> {
   if (!db || !uid)
     return JSON.parse(localStorage.getItem(key) || '{"pulls":[],"stars":[]}');
-  const invite = await db.from("invites").select("email").single();
+  const invite = await db.from("oreo_invites").select("email").single();
   if (!invite.data)
     throw Error(
       "Cần lời mời để dùng album nhóm. Kiểm tra email hoặc đăng xuất.",
@@ -27,7 +27,7 @@ export async function load(uid: string): Promise<Book> {
   for (const table of ["pulls", "stars"]) {
     for (let start = 0; ; start += 500) {
       const { data, error } = await db
-        .from(table)
+        .from("oreo_" + table)
         .select("*")
         .eq("owner", uid)
         .order(table === "pulls" ? "created_at" : "card", { ascending: false })
@@ -43,7 +43,7 @@ export async function load(uid: string): Promise<Book> {
 export async function openPack(uid: string, p: Pack, n: number, book: Book) {
   let entry: Pull;
   if (uid && db) {
-    const { data, error } = await db.functions.invoke("open", {
+    const { data, error } = await db.functions.invoke("oreo-open", {
       body: { id: p.id, n },
     });
     if (error || !data)
@@ -66,7 +66,7 @@ export async function openPack(uid: string, p: Pack, n: number, book: Book) {
 export async function star(uid: string, card: string, book: Book) {
   const remove = book.stars.includes(card);
   if (uid && db) {
-    const table = db.from("stars");
+    const table = db.from("oreo_stars");
     const { error } = await (remove
       ? table.delete().match({ owner: uid, card })
       : table.insert({ owner: uid, card }));
